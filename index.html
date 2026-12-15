@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChessLens · Chess.com Game Analyzer (Stockfish 19)</title>
+<meta name="description" content="Import chess.com games and analyze them in your browser with Stockfish 19 WASM.">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+</head><body>
+<header><b>♞ ChessLens</b><span class="mut">Stockfish 19 · runs in your browser</span><span id="status" class="mut">Starting engine…</span></header>
+<main>
+<section class="card" id="imp">
+ <div class="row">
+  <input id="user" placeholder="chess.com username" autocapitalize="none" autocomplete="off">
+  <label class="mut">From <input id="from" type="month"></label>
+  <label class="mut">To <input id="to" type="month"></label>
+  <button id="load">Import games</button>
+  <label class="btn alt">Open PGN file<input id="file" type="file" accept=".pgn,.txt" multiple hidden></label>
+ </div>
+ <details><summary class="mut">Paste PGN</summary><textarea id="pgn" rows="4" placeholder="Paste one or more PGN games"></textarea><button id="usepgn">Add</button></details>
+ <div id="lib"></div>
+</section>
+<section class="card row">
+ <label>Depth <select id="depth"><option>10</option><option selected>14</option><option>18</option><option>20</option></select></label>
+ <button id="go" disabled>Analyze game</button><button id="all" class="alt" disabled>Analyze all</button>
+ <div id="prog"><i id="pb"></i></div>
+</section>
+<div id="wrap">
+ <section class="card">
+  <div class="pl" id="top"></div>
+  <div class="bw"><div id="bar"><i id="barw"></i></div><div id="bd"><div id="board"></div><svg id="arr" viewBox="0 0 8 8"></svg></div></div>
+  <div class="pl" id="bot"></div>
+  <div class="row ctr"><button id="first" class="alt">⏮</button><button id="prev">◀</button><button id="next">▶</button><button id="last" class="alt">⏭</button><button id="flip" class="alt">⇅ Flip</button></div>
+ </section>
+ <section>
+  <nav class="tabs"><button data-t="review" class="on">Review</button><button data-t="moves">Moves</button><button data-t="export">Export</button></nav>
+  <div id="p-review" class="pan">
+   <div class="card" id="cm"><span class="mut">Import a game, then press Analyze.</span></div>
+   <div class="card"><canvas id="graph" width="600" height="100"></canvas></div>
+   <div class="card" id="sum"></div><div class="card" id="key"></div>
+  </div>
+  <div id="p-moves" class="pan" hidden><div class="card" id="moves"></div></div>
+  <div id="p-export" class="pan" hidden><div class="card col">
+   <button data-x="pgn">⬇ Annotated PGN (current game)</button>
+   <button data-x="json">⬇ Analysis JSON (current game)</button>
+   <button data-x="html">⬇ Detailed report (HTML)</button>
+   <button data-x="allpgn" class="alt">⬇ Annotated PGN (all analyzed games)</button>
+   <button data-x="alljson" class="alt">⬇ JSON (all analyzed games)</button>
+  </div></div>
+ </section>
+</div>
+</main>
+<script src="app.js"></script>
+</body></html>
