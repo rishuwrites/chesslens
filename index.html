@@ -20,13 +20,16 @@
 </section>
 <div id="wrap">
  <section id="left">
+  <div id="coach"></div>
   <div class="pl" id="top"></div>
   <div class="bw"><div id="bar"><i id="barw"></i><b id="barl"></b></div><div id="bd"><div id="board"></div><svg id="arr" viewBox="0 0 8 8"></svg></div></div>
   <div class="pl" id="bot"></div>
+  <div id="acts"><button data-a="show"><i>👁</i>Show</button><button data-a="best"><i>★</i>Best</button><button data-a="retry"><i>↺</i>Retry</button><button data-a="resume" class="res">Resume</button></div>
   <div class="ctl"><button id="first" class="alt">⏮</button><button id="prev" class="alt">◀</button><button id="next" class="alt">▶</button><button id="last" class="alt">⏭</button><button id="flip" class="alt">⇅</button></div>
  </section>
  <section id="right">
-  <div class="panel" id="coach"><div class="empty"><img src="logo.svg" alt=""><h2>Game Review</h2><p>Import a game, then start the review.</p></div></div>
+  <div class="panel" id="detail" hidden></div>
+  <div class="panel"><h3>Engine lines <label class="sw"><input type="checkbox" id="live" checked> On</label></h3><div id="lines"><span class="mut">Import a game to see engine lines.</span></div></div>
   <div class="panel start">
    <div class="row"><label class="lb">Depth<select id="depth"><option value="10">10 · Fast</option><option value="14" selected>14 · Balanced</option><option value="18">18 · Deep</option><option value="20">20 · Max</option></select></label></div>
    <button id="go" class="big" disabled>Start Review</button><button id="all" class="alt" disabled>Review all</button>
