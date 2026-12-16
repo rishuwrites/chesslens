@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ChessLens · Game Review with Stockfish 19</title>
 <meta name="description" content="Import chess.com games and get a full Game Review in your browser with Stockfish 19 WASM.">
 <link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script src="vendor/chess.js"></script>
 </head><body>
-<header><a class="brand" href="./"><img src="logo.svg" alt=""><span>Chess<b>Lens</b></span></a><span id="status">Starting engine…</span></header>
+<header><a class="brand" href="./"><img src="logo.svg" alt=""><span>Chess<b>Lens</b></span></a><nav id="nav"><button data-v="rev" class="on">Review</button><button data-v="play">Play</button><button data-v="scan">Scan / FEN</button></nav><button id="snd" class="alt" title="Sound on/off">🔊</button><span id="status">Starting engine…</span></header>
 <main>
+<div id="revv">
 <section class="panel" id="imp">
  <div class="row">
   <input id="user" placeholder="Chess.com username" autocapitalize="none" autocomplete="off">
@@ -29,7 +30,7 @@
  </section>
  <section id="right">
   <div class="panel" id="detail" hidden></div>
-  <div class="panel"><h3>Engine lines <label class="sw"><input type="checkbox" id="live" checked> On</label></h3><div id="lines"><span class="mut">Import a game to see engine lines.</span></div></div>
+  <div class="panel"><h3>Engine lines <label class="sw"><input type="checkbox" id="live" checked> On</label></h3><div id="lines"><span class="mut">Import a game to see engine lines.</span></div><button id="cfen" class="alt" style="margin-top:8px">Copy position FEN</button></div>
   <div class="panel start">
    <div class="row"><label class="lb">Depth<select id="depth"><option value="10">10 · Fast</option><option value="14" selected>14 · Balanced</option><option value="18">18 · Deep</option><option value="20">20 · Max</option></select></label></div>
    <button id="go" class="big" disabled>Start Review</button><button id="all" class="alt" disabled>Review all</button>
@@ -42,6 +43,41 @@
   <div class="panel" id="exp" hidden><h3>Export</h3><div class="row"><button data-x="pgn" class="alt">PGN</button><button data-x="html" class="alt">Report</button><button data-x="json" class="alt">JSON</button><button data-x="allpgn" class="alt">All PGN</button><button data-x="alljson" class="alt">All JSON</button></div></div>
  </section>
 </div>
+<div id="playv" hidden>
+ <div class="panel row">
+  <label class="lb">Opponent<select id="pmode"><option value="bot">Computer</option><option value="pvp">Friend (same phone)</option></select></label>
+  <label class="lb">You play<select id="pcol"><option value="w">White</option><option value="b">Black</option><option value="r">Random</option></select></label>
+  <label class="lb">Bot level<select id="plvl"></select></label>
+  <label class="lb">Flip each move<input type="checkbox" id="pflip"></label>
+  <button id="pnew">New game</button>
+ </div>
+ <div class="two">
+  <section id="pleft"><div id="pcoach"></div><div class="pl" id="ptop"></div>
+   <div class="bw"><div id="pbd"><div id="pboard"></div><svg id="parr" viewBox="0 0 8 8"></svg></div></div>
+   <div class="pl" id="pbot"></div>
+   <div id="pacts"><button data-a="hint"><i>💡</i>Hint</button><button data-a="undo"><i>↶</i>Undo</button><button data-a="flip"><i>⇅</i>Flip</button><button data-a="resign"><i>⚑</i>Resign</button></div>
+  </section>
+  <section><div class="panel" id="pinfo"></div><div class="panel"><h3>Moves</h3><div id="pmoves"></div></div><div class="panel"><button id="panalyze" class="big">Analyze this game</button></div></section>
+ </div>
+</div>
+<div id="scanv" hidden>
+ <div class="panel"><h3>Import a position</h3>
+  <div class="row"><label class="btn">Choose screenshot<input id="simg" type="file" accept="image/*" hidden></label>
+  <input id="sfen" placeholder="or paste a FEN" style="flex:1;min-width:180px"><button id="sfenb" class="alt">Load FEN</button></div>
+  <p class="mut">Screenshots from chess.com or Lichess work best (board fully visible). Always check the result - you can fix any square before analyzing.</p></div>
+ <div class="two" id="swrap" hidden>
+  <section class="panel" id="sleft"><canvas id="scv"></canvas>
+   <label class="lb">Left <input type="range" id="sx" min="0" max="1" step=".001"></label><label class="lb">Top <input type="range" id="sy" min="0" max="1" step=".001"></label><label class="lb">Size <input type="range" id="ss" min=".2" max="1" step=".001"></label>
+   <label class="lb"><span><input type="checkbox" id="sflip"> Board is flipped (Black at the bottom)</span></label>
+   <button id="srec" class="big">Recognize pieces</button></section>
+  <section class="panel"><h3>Check the position</h3><div class="bw"><div id="sbd"><div id="sboard"></div></div></div><div id="spal"></div>
+   <div class="row"><label class="lb">Side to move<select id="sstm"><option value="w">White</option><option value="b">Black</option></select></label></div>
+   <input id="sfenout" readonly style="width:100%;margin:8px 0">
+   <div class="row"><button id="sana">Analyze</button><button id="splay" class="alt">Play vs bot</button><button id="scopy" class="alt">Copy FEN</button></div><p id="sstat" class="mut"></p></section>
+ </div>
+</div>
 </main>
 <script src="app.js"></script>
+<script src="play.js"></script>
+<script src="scan.js"></script>
 </body></html>

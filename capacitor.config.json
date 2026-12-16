@@ -1,0 +1,7 @@
+{
+  "appId": "com.chesslens.app",
+  "appName": "ChessLens",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "backgroundColor": "#262522"
+}

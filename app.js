@@ -99,6 +99,22 @@ function explain(g,i,s,b,a,diff,k,phase){const bs=sanOf(g.fens[i],b.best||'');le
  t+=`${bs} keeps the evaluation near ${fmtE(b)} instead of ${fmtE(a)}.`;return{text:t,tags}}
 const rating=a=>{const P=[[30,300],[50,500],[65,800],[75,1100],[85,1500],[90,1800],[94,2100],[97,2500],[100,2900]];if(a<=30)return 300;for(let i=1;i<P.length;i++)if(a<=P[i][0]){const[x0,y0]=P[i-1],[x1,y1]=P[i];return Math.round((y0+(y1-y0)*(a-x0)/(x1-x0))/50)*50}return 2900};
 
+/* ---------- Sound (synthesized, no files) ---------- */
+let AC=null,soundOn=true;try{soundOn=localStorage.getItem('snd')!=='off'}catch{}
+function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(f,t0,d,type,vol,fe){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(fe)o.frequency.exponentialRampToValueAtTime(fe,t0+d);g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g);g.connect(AC.destination);o.start(t0);o.stop(t0+d)}
+function noise(t0,d,vol,freq){const n=Math.floor(AC.sampleRate*d),b=AC.createBuffer(1,n,AC.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=Math.random()*2-1;
+ const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=1;const g=AC.createGain();g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);s.connect(f);f.connect(g);g.connect(AC.destination);s.start(t0)}
+function sfx(m){if(!soundOn||!m)return;const a=ac();if(!a)return;const t=a.currentTime;
+ if(/#/.test(m.san)){tone(300,t,.5,'sine',.3,120);tone(200,t+.12,.6,'triangle',.25,90)}
+ else if(m.flags&&/[kq]/.test(m.flags)){noise(t,.05,.6,900);tone(170,t,.07,'sine',.5,90);noise(t+.12,.06,.7,1000);tone(160,t+.12,.08,'sine',.5,85)}
+ else if(m.captured){noise(t,.08,.9,1400);tone(210,t,.1,'sine',.6,80)}
+ else{noise(t,.05,.5,800);tone(180,t,.08,'sine',.5,90)}
+ if(/\+/.test(m.san))tone(880,t+.1,.25,'sine',.2)}
+const sndBtn=()=>$('#snd').textContent=soundOn?'🔊':'🔇';sndBtn();
+$('#snd').onclick=()=>{soundOn=!soundOn;try{localStorage.setItem('snd',soundOn?'on':'off')}catch{}sndBtn();if(soundOn)sfx({san:'e4'})};
+addEventListener('pointerdown',ac,{once:true});
+
 /* ---------- Live engine (3 lines, any position) ---------- */
 const lw={w:new Worker('engine/stockfish-19-lite-single.js'),ready:false,running:false,stopping:false,queued:null,fen:'',lines:{}};
 let lt=null;const schedLive=()=>{if(lt)return;lt=setTimeout(()=>{lt=null;drawBar();drawArrows();drawLines();drawCoach();drawDetail()},150)};
@@ -126,7 +142,7 @@ function vClass(){if(!V||!V.vi)return null;const b=V.ev[V.vi-1],a=curEval(),m=V.
  const s=m.color==='w'?1:-1,diff=Math.max(0,wp(s*b.cp)-wp(s*a.cp));return rateK(diff,m.from+m.to+(m.promotion||'')===b.best)}
 function addMove(m,fenAfter){const e=curEval();if(!V)V={base:cur,ret:cur,moves:[],fens:[G.fens[cur]],vi:0,ev:[]};
  if(e&&!V.ev[V.vi])V.ev[V.vi]=e;V.moves=V.moves.slice(0,V.vi);V.fens=V.fens.slice(0,V.vi+1);V.ev=V.ev.slice(0,V.vi+1);V.moves.push(m);V.fens.push(fenAfter);V.vi++}
-function userMove(from,to){const c=new Chess(curFen()),m=c.move({from,to,promotion:'q'});if(!m)return;sel=null;
+function userMove(from,to){const c=new Chess(curFen()),m=c.move({from,to,promotion:'q'});if(!m)return;sel=null;sfx(m);
  if(!V&&cur<G.mv.length){const n=G.mv[cur];if(n.from===m.from&&n.to===m.to&&(n.promotion||'')===(m.promotion||'')){cur++;refresh();return}}
  addMove(m,c.fen());refresh()}
 
@@ -144,7 +160,7 @@ function drawBar(){const e=curEval(),f=e?wp(e.cp):50;$('#barw').style.cssText=`h
  if(e){const wl=e.cp>=0;lb.textContent=e.mate!=null?(e.mate===0?'#':'M'+Math.abs(e.mate)):Math.abs(e.cp/100).toFixed(1);lb.style.cssText=`${wl!==flipped?'bottom:0':'top:0'};color:${wl?'#222':'#fff'}`}else lb.textContent=''}
 function drawArrows(){let a='';if(!V&&cur>0&&G.cls[cur-1]&&BAD.includes(G.cls[cur-1].k)&&G.ev[cur-1].best)a+=arrow(G.ev[cur-1].best,'#81b64c');
  if(hint){const e=curEval();if(e&&e.best)a+=arrow(e.best,'#4aa3df')}$('#arr').innerHTML=a}
-function arrow(u,col){const p=s=>{let f='abcdefgh'.indexOf(s[0]),r=8-+s[1];if(flipped){f=7-f;r=7-r}return[f+.5,r+.5]},[x1,y1]=p(u.slice(0,2)),[x2,y2]=p(u.slice(2,4)),a=Math.atan2(y2-y1,x2-x1),ex=x2-Math.cos(a)*.3,ey=y2-Math.sin(a)*.3;
+function arrow(u,col,fl=flipped){const p=s=>{let f='abcdefgh'.indexOf(s[0]),r=8-+s[1];if(fl){f=7-f;r=7-r}return[f+.5,r+.5]},[x1,y1]=p(u.slice(0,2)),[x2,y2]=p(u.slice(2,4)),a=Math.atan2(y2-y1,x2-x1),ex=x2-Math.cos(a)*.3,ey=y2-Math.sin(a)*.3;
  return`<g opacity=".85"><line x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}" stroke="${col}" stroke-width=".17" stroke-linecap="round"/><polygon fill="${col}" points="${x2},${y2} ${ex+Math.sin(a)*.22},${ey-Math.cos(a)*.22} ${ex-Math.sin(a)*.22},${ey+Math.cos(a)*.22}"/></g>`}
 function drawPlayers(){const pl=(n,elo,k,a)=>`<div class="av ${k?'k':''}">${esc((n||'?')[0].toUpperCase())}</div><span>${esc(n)}<small>(${esc(elo||'?')})</small></span>${G.done?`<span class="ac">${a.toFixed(1)}%</span>`:''}`;
  const w=pl(G.h.White,G.h.WhiteElo,0,G.done&&G.acc.w),b=pl(G.h.Black,G.h.BlackElo,1,G.done&&G.acc.b);$('#top').innerHTML=flipped?w:b;$('#bot').innerHTML=flipped?b:w}
@@ -176,7 +192,7 @@ function drawLines(){const el=$('#lines');if(!G){return}if(!liveOn){el.innerHTML
    out.push(`${w?num+'. ':(k===0?num+'... ':'')}<span data-l="${n}" data-n="${k}">${m.san}</span>`);if(!w)num++;w=!w});
   return`<div class="ln"><span class="ev ${l.cp>=0?'pos':'neg'}">${fmtE(l)}</span><span class="pvs">${out.join(' ')}</span></div>`}).join('')+`<div class="mut">Depth ${L[1].depth} · tap a move to play the line</div>`}
 $('#lines').onclick=e=>{const t=e.target.closest('[data-l]');if(!t||!G)return;const f=curFen(),L=lw.fen===f&&lw.lines[+t.dataset.l];if(!L)return;
- const c=new Chess(f);for(let k=0;k<=+t.dataset.n;k++){const u=L.pv[k],m=c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(!m)break;addMove(m,c.fen())}sel=null;refresh()};
+ let lm;const c=new Chess(f);for(let k=0;k<=+t.dataset.n;k++){const u=L.pv[k],m=c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(!m)break;addMove(m,c.fen());lm=m}sfx(lm);sel=null;refresh()};
 $('#live').onchange=e=>{liveOn=e.target.checked;if(liveOn)runLive();else{lw.queued=null;if(lw.running)lw.w.postMessage('stop')}drawLines()};
 $('#board').onclick=e=>{if(!G)return;const q=e.target.closest('.sq');if(!q)return;const sq=q.dataset.sq,c=new Chess(curFen());
  if(sel&&sel!==sq&&c.moves({square:sel,verbose:true}).some(m=>m.to===sq)){userMove(sel,sq);return}
@@ -202,15 +218,15 @@ $('#key').onclick=e=>{const k=e.target.closest('.k');if(k){cur=+k.dataset.i;V=nu
 
 /* ---------- Controls ---------- */
 const go=n=>{if(!G)return;V=null;sel=null;cur=Math.max(0,Math.min(G.mv.length,n));refresh()};
-$('#prev').onclick=()=>{if(!G)return;if(V){if(V.vi>0)V.vi--;else{cur=V.ret;V=null}sel=null;refresh()}else go(cur-1)};
-$('#next').onclick=()=>{if(!G)return;if(V){if(V.vi<V.moves.length)V.vi++;sel=null;refresh()}else go(cur+1)};
+$('#prev').onclick=()=>{if(!G)return;if(V){if(V.vi>0){sfx(V.moves[V.vi-1]);V.vi--}else{cur=V.ret;V=null}sel=null;refresh()}else{if(cur>0)sfx(G.mv[cur-1]);go(cur-1)}};
+$('#next').onclick=()=>{if(!G)return;if(V){if(V.vi<V.moves.length){V.vi++;sfx(V.moves[V.vi-1])}sel=null;refresh()}else{if(G.mv[cur])sfx(G.mv[cur]);go(cur+1)}};
 $('#first').onclick=()=>go(0);$('#last').onclick=()=>go(G?G.mv.length:0);$('#flip').onclick=()=>{flipped=!flipped;if(G)render()};
 onkeydown=e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowLeft')$('#prev').click();if(e.key==='ArrowRight')$('#next').click();if(e.key==='ArrowUp')go(0);if(e.key==='ArrowDown')go(G?G.mv.length:0)};
 function playBest(){if(!G)return;const goodK=['best','brilliant','great','book'];let base=null,uci=null;
  if(!V&&cur>0&&G.done&&!goodK.includes(G.cls[cur-1].k)&&G.ev[cur-1].best){base=cur-1;uci=G.ev[cur-1].best}
  else{const e=curEval();uci=e&&e.best;if(!uci){setStatus('Engine is still thinking…');return}}
  if(base!==null)V={base,ret:cur,moves:[],fens:[G.fens[base]],vi:0,ev:[G.ev[base]]};
- const c=new Chess(curFen()),m=c.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]});if(!m)return;addMove(m,c.fen());sel=null;refresh()}
+ const c=new Chess(curFen()),m=c.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]});if(!m)return;addMove(m,c.fen());sfx(m);sel=null;refresh()}
 function retry(){if(!G)return;const b=V?V.base:cur-1;if(b<0)return;V={base:b,ret:V?V.ret:cur,moves:[],fens:[G.fens[b]],vi:0,ev:G.ev[b]?[G.ev[b]]:[]};sel=null;refresh()}
 $('#acts').onclick=e=>{const b=e.target.closest('button');if(!b||!G||b.disabled)return;const a=b.dataset.a;
  if(a==='show'){hint=!hint;drawBoard()}else if(a==='best')playBest();else if(a==='retry')retry();else if(a==='resume'&&V){cur=V.ret;V=null;sel=null;refresh()}};
