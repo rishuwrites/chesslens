@@ -37,8 +37,12 @@ jobs:
 
       - name: Android SDK components
         run: |
+          # sdkmanager needs JDK 17; the Gradle build below keeps using JDK 11
+          export JAVA_HOME="${JAVA_HOME_17_X64:-/usr/lib/jvm/temurin-17-jdk-amd64}"
           SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          set +o pipefail
           yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          set -o pipefail
           "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-28" "build-tools;30.0.3" "ndk;21.4.7075529"
 
       - name: Build debug APK
