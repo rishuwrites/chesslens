@@ -58,7 +58,7 @@ function open(item){if(busy)return;const c=new Chess();if(!c.load_pgn(item.pgn))
   const fens=[r.fen()];mv.forEach(m=>{r.move({from:m.from,to:m.to,promotion:m.promotion});fens.push(r.fen())});
   const op=openingInfo(h,mv);G=item.G={h,mv,fens,opening:op.name,bookPly:op.ply,ev:[],cls:[],done:false}}
  const me=$('#user').value.trim().toLowerCase();flipped=!!me&&(G.h.Black||'').toLowerCase()===me;
- cur=0;V=null;sel=null;hint=false;$('#go').disabled=false;$('#all').disabled=false;renderLib();refresh();setStatus('Game loaded - start the review')}
+ cur=0;V=null;sel=null;hint=false;{const d=$('#impd');if(d)d.open=false}$('#go').disabled=false;$('#all').disabled=false;renderLib();refresh();setStatus('Game loaded - start the review')}
 
 /* ---------- Analysis ---------- */
 async function analyze(g,d,onp){g.ev=new Array(g.fens.length);let done=0;const q=g.fens.map((_,i)=>i);

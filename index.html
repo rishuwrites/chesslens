@@ -6,10 +6,10 @@
 <link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css">
 <script src="vendor/chess.js"></script>
 </head><body>
-<header><a class="brand" href="./"><img src="logo.svg" alt=""><span>Chess<b>Lens</b></span></a><nav id="nav"><button data-v="rev" class="on">Review</button><button data-v="play">Play</button><button data-v="scan">Scan / FEN</button></nav><button id="snd" class="alt" title="Sound on/off">🔊</button><span id="status">Starting engine…</span></header>
+<header><a class="brand" href="./"><img src="logo.svg" alt=""><span>Chess<b>Lens</b></span></a><button id="snd" class="alt" title="Sound on/off">🔊</button><span id="status">Starting engine…</span></header>
 <main>
 <div id="revv">
-<section class="panel" id="imp">
+<section class="panel" id="imp"><details id="impd" open><summary class="sumh">📂 Games &amp; import</summary>
  <div class="row">
   <input id="user" placeholder="Chess.com username" autocapitalize="none" autocomplete="off">
   <label class="lb">From<input id="from" type="month"></label><label class="lb">To<input id="to" type="month"></label>
@@ -18,7 +18,7 @@
  </div>
  <details><summary>Paste PGN</summary><textarea id="pgn" rows="4" placeholder="Paste one or more PGN games"></textarea><button id="usepgn" class="alt">Add PGN</button></details>
  <div id="lib"></div>
-</section>
+</details></section>
 <div id="wrap">
  <section id="left">
   <div id="coach"></div>
@@ -26,6 +26,7 @@
   <div class="bw"><div id="bar"><i id="barw"></i><b id="barl"></b></div><div id="bd"><div id="board"></div><svg id="arr" viewBox="0 0 8 8"></svg></div></div>
   <div class="pl" id="bot"></div>
   <div id="acts"><button data-a="show"><i>👁</i>Show</button><button data-a="best"><i>★</i>Best</button><button data-a="retry"><i>↺</i>Retry</button><button data-a="resume" class="res">Resume</button></div>
+  <div class="row" id="tob" hidden style="margin-top:8px"><button id="tob1" class="alt" style="flex:1">♟ Game → DroidFish board</button><button id="tob2" class="alt" style="flex:1">♟ Position → board</button></div>
   <div class="ctl"><button id="first" class="alt">⏮</button><button id="prev" class="alt">◀</button><button id="next" class="alt">▶</button><button id="last" class="alt">⏭</button><button id="flip" class="alt">⇅</button></div>
  </section>
  <section id="right">
@@ -42,6 +43,7 @@
   <div class="panel" id="key" hidden></div>
   <div class="panel" id="exp" hidden><h3>Export</h3><div class="row"><button data-x="pgn" class="alt">PGN</button><button data-x="html" class="alt">Report</button><button data-x="json" class="alt">JSON</button><button data-x="allpgn" class="alt">All PGN</button><button data-x="alljson" class="alt">All JSON</button></div></div>
  </section>
+</div>
 </div>
 <div id="playv" hidden>
  <div class="panel row">
@@ -77,6 +79,7 @@
  </div>
 </div>
 </main>
+<nav id="nav"><button data-v="rev" class="on"><i>📊</i>Review</button><button data-v="play" id="nplay"><i>♟</i>Play</button><button data-v="scan"><i>📷</i>Scan / FEN</button><button data-v="board" id="nboard" hidden><i>🏁</i>Board</button></nav>
 <script src="app.js"></script>
 <script src="play.js"></script>
 <script src="scan.js"></script>

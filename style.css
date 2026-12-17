@@ -60,3 +60,12 @@ header{padding-top:max(10px,env(safe-area-inset-top))}body{padding-bottom:env(sa
 .sq.chk::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#ff000099,#ff000000 72%)}
 #pmoves{max-height:200px;overflow:auto;line-height:1.9}#scv{width:100%;border-radius:6px;margin-bottom:8px}#sleft input[type=range]{width:100%}
 #spal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0}#spal button{padding:4px;background:#3d3b37;box-shadow:none;aspect-ratio:1}#spal img{width:100%;pointer-events:none}.note{padding:5px 0;border-bottom:1px solid var(--ln);font-size:14px}
+
+/* ---- app-like shell ---- */
+body{padding-bottom:calc(72px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+header{position:sticky;top:0;z-index:40;min-height:52px}header .brand{font-size:20px}header .brand img{width:30px;height:30px}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;background:#1b1a18;border-top:1px solid #000;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+#nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;box-shadow:none;color:var(--mut);font-size:11px;font-weight:600;padding:4px 2px;border-radius:8px}
+#nav button i{font-style:normal;font-size:22px;line-height:1}#nav button.on{color:var(--g)}#nav button:active{transform:none}
+.sumh{cursor:pointer;font-weight:700;font-size:16px;color:#fff;list-style:none}.sumh::-webkit-details-marker{display:none}
+@media(max-width:899px){main{padding:8px 0}.panel{border-radius:0;margin-bottom:8px}#left,#pleft{padding:0}.bw{margin:0}#board,#pboard,#sboard{border-radius:0}.pl,#coach,#acts,#pacts,.ctl,#tob{padding-left:10px;padding-right:10px}#sleft,#wrap,.two{gap:8px}}

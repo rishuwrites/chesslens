@@ -1,7 +1,7 @@
 'use strict';
 /* ---------- Views ---------- */
 function showView(v){['rev','play','scan'].forEach(k=>{$('#'+({rev:'revv',play:'playv',scan:'scanv'})[k]).hidden=k!==v});$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='play'&&!P.started){P.started=true;startPlay()}if(v==='rev')runLive()}
-$('#nav').onclick=e=>{const b=e.target.closest('button');if(b)showView(b.dataset.v)};
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='board'){if(window.AndroidBridge)AndroidBridge.close();return}showView(b.dataset.v)};
 
 /* ---------- Shared board renderer ---------- */
 function boardHTML(fen,flip,o={}){const rows=fen.split(' ')[0].split('/').map(r=>[...r].flatMap(c=>/\d/.test(c)?Array(+c).fill(''):[c])),dests=o.dests||new Set();let h='';

@@ -53,3 +53,13 @@ $('#scopy').onclick=()=>copyTxt($('#sfenout').value);
 $('#sana').onclick=()=>{const fen=$('#sfenout').value,pgn=`[Event "Imported position"]\n[SetUp "1"]\n[FEN "${fen}"]\n[White "White"]\n[Black "Black"]\n[Result "*"]\n\n*`;addGames([{pgn,date:'FEN'}]);showView('rev');const it=lib.find(l=>l.pgn===pgn);if(it)open(it)};
 $('#splay').onclick=()=>{showView('play');P.started=true;startPlay($('#sfenout').value)};
 }
+
+/* ---- Android (DroidFish) integration + hash routing ---- */
+if(window.AndroidBridge){
+ $('#nplay').hidden=true;$('#nboard').hidden=false;$('#tob').hidden=false;
+ const send=t=>{if(t)AndroidBridge.openInBoard(t)};
+ $('#tob1').onclick=()=>{if(!G)return;const it=lib.find(l=>l.G===G);send(G.mv.length&&it?it.pgn:curFen())};
+ $('#tob2').onclick=()=>{if(G)send(curFen())};
+ $('#splay').textContent='Open in DroidFish board';$('#splay').onclick=()=>send($('#sfenout').value);
+}
+{const v=(location.hash||'').slice(1);if(v==='scan'||v==='play'||v==='rev')showView(v)}
