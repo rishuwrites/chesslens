@@ -69,3 +69,5 @@ header{position:sticky;top:0;z-index:40;min-height:52px}header .brand{font-size:
 #nav button i{font-style:normal;font-size:22px;line-height:1}#nav button.on{color:var(--g)}#nav button:active{transform:none}
 .sumh{cursor:pointer;font-weight:700;font-size:16px;color:#fff;list-style:none}.sumh::-webkit-details-marker{display:none}
 @media(max-width:899px){main{padding:8px 0}.panel{border-radius:0;margin-bottom:8px}#left,#pleft{padding:0}.bw{margin:0}#board,#pboard,#sboard{border-radius:0}.pl,#coach,#acts,#pacts,.ctl,#tob{padding-left:10px;padding-right:10px}#sleft,#wrap,.two{gap:8px}}
+
+#scv{height:auto;cursor:default}
