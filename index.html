@@ -9,41 +9,53 @@
 <header><a class="brand" href="./"><img src="logo.svg" alt=""><span>Chess<b>Lens</b></span></a><button id="snd" class="alt" title="Sound on/off">🔊</button><span id="status">Starting engine…</span></header>
 <main>
 <div id="revv">
-<section class="panel" id="imp"><details id="impd" open><summary class="sumh">📂 Games &amp; import</summary>
- <div class="row">
-  <input id="user" placeholder="Chess.com username" autocapitalize="none" autocomplete="off">
-  <label class="lb">From<input id="from" type="month"></label><label class="lb">To<input id="to" type="month"></label>
-  <button id="load">Import games</button>
-  <label class="btn alt">PGN file<input id="file" type="file" accept=".pgn,.txt" multiple hidden></label>
+<section id="gamesScreen">
+ <div class="appbar"><h1>Games</h1><button id="refreshBtn" class="ib" title="Refresh games">⟳</button></div>
+ <div class="panel">
+  <div class="row"><input id="user" placeholder="Chess.com username" autocapitalize="none" autocomplete="off" style="flex:1;min-width:150px"><button id="load">Load</button></div>
+  <label class="chk"><input type="checkbox" id="remember" checked> Remember me and refresh my games when I open the app</label>
+  <details class="more"><summary class="sumh">More options</summary>
+   <div class="row" style="margin-top:8px"><label class="lb">From<input id="from" type="month"></label><label class="lb">To<input id="to" type="month"></label><button id="loadr" class="alt">Load range</button></div>
+   <div class="row" style="margin-top:8px"><label class="btn alt">PGN file<input id="file" type="file" accept=".pgn,.txt" multiple hidden></label><button id="all" class="alt">Review all games</button></div>
+   <textarea id="pgn" rows="3" placeholder="Or paste a PGN"></textarea><button id="usepgn" class="alt">Add PGN</button>
+  </details>
  </div>
- <details><summary>Paste PGN</summary><textarea id="pgn" rows="4" placeholder="Paste one or more PGN games"></textarea><button id="usepgn" class="alt">Add PGN</button></details>
- <div id="lib"></div>
-</details></section>
-<div id="wrap">
- <section id="left">
-  <div id="coach"></div>
-  <div class="pl" id="top"></div>
-  <div class="bw"><div id="bar"><i id="barw"></i><b id="barl"></b></div><div id="bd"><div id="board"></div><svg id="arr" viewBox="0 0 8 8"></svg></div></div>
-  <div class="pl" id="bot"></div>
-  <div id="acts"><button data-a="show"><i>👁</i>Show</button><button data-a="best"><i>★</i>Best</button><button data-a="retry"><i>↺</i>Retry</button><button data-a="resume" class="res">Resume</button></div>
-  <div class="row" id="tob" hidden style="margin-top:8px"><button id="tob1" class="alt" style="flex:1">♟ Game → DroidFish board</button><button id="tob2" class="alt" style="flex:1">♟ Position → board</button></div>
-  <div class="ctl"><button id="first" class="alt">⏮</button><button id="prev" class="alt">◀</button><button id="next" class="alt">▶</button><button id="last" class="alt">⏭</button><button id="flip" class="alt">⇅</button></div>
- </section>
- <section id="right">
-  <div class="panel" id="detail" hidden></div>
-  <div class="panel"><h3>Engine lines <label class="sw"><input type="checkbox" id="live" checked> On</label></h3><div id="lines"><span class="mut">Import a game to see engine lines.</span></div><button id="cfen" class="alt" style="margin-top:8px">Copy position FEN</button></div>
-  <div class="panel start">
-   <div class="row"><label class="lb">Depth<select id="depth"><option value="10">10 · Fast</option><option value="14" selected>14 · Balanced</option><option value="18">18 · Deep</option><option value="20">20 · Max</option></select></label></div>
-   <button id="go" class="big" disabled>Start Review</button><button id="all" class="alt" disabled>Review all</button>
-   <div id="prog"><i id="pb"></i></div>
-  </div>
-  <div class="panel" id="gr" hidden><canvas id="graph" width="640" height="110"></canvas></div>
+ <div class="row filters"><select id="fres"><option value="">All results</option><option value="W">Wins</option><option value="L">Losses</option><option value="D">Draws</option></select><select id="ftc"><option value="">All types</option><option value="bullet">Bullet</option><option value="blitz">Blitz</option><option value="rapid">Rapid</option><option value="daily">Daily</option></select><span id="libInfo" class="mut"></span></div>
+ <div id="lib" class="panel list"></div>
+ <button id="older" class="alt wide" hidden>Load older games</button>
+</section>
+<section id="reviewScreen" hidden>
+ <div class="appbar"><button id="backBtn" class="ib" title="Back to games">←</button><h1>Game Review</h1><button id="flip" class="ib" title="Flip board">⇅</button><button id="sumBtn" class="ib" title="Summary">📊</button><button id="setBtn" class="ib" title="Settings">⚙</button></div>
+ <div id="prog"><i id="pb"></i></div>
+ <div id="wrap">
+  <section id="left">
+   <div id="coach"></div>
+   <div class="pl" id="top"></div>
+   <div class="bw"><div id="bar"><i id="barw"></i><b id="barl"></b></div><div id="bd"><div id="board"></div><svg id="arr" viewBox="0 0 8 8"></svg></div></div>
+   <div class="pl" id="bot"></div>
+   <div id="stripbar"><button id="prev" class="ib">‹</button><div id="strip"></div><button id="next" class="ib">›</button></div>
+   <div id="acts"><button data-a="show"><i>👁</i>Show</button><button data-a="best"><i>★</i>Best</button><button data-a="retry"><i>↺</i>Retry</button><button data-a="resume" class="res">Next</button></div>
+   <div class="row" id="tob" hidden style="margin-top:8px;padding:0 10px"><button id="tob1" class="alt" style="flex:1">♟ Game → DroidFish board</button><button id="tob2" class="alt" style="flex:1">♟ Position → board</button></div>
+   <div class="ctl" hidden><button id="first"></button><button id="last"></button></div>
+  </section>
+  <section id="right">
+   <div class="panel" id="detail" hidden></div>
+   <details class="panel" id="engd"><summary class="sumh">Engine lines <label class="sw"><input type="checkbox" id="live" checked> On</label></summary><div id="lines"><span class="mut">Import a game to see engine lines.</span></div><button id="cfen" class="alt" style="margin-top:8px">Copy position FEN</button></details>
+  </section>
+ </div>
+ <div id="sheet" class="sheet" hidden><div class="sheetbox"><button class="xbtn" data-close="sheet">✕</button>
   <div class="panel" id="sum" hidden></div>
-  <div class="panel" id="mvp" hidden><h3>Moves</h3><div id="moves"></div></div>
+  <div class="panel" id="gr" hidden><canvas id="graph" width="640" height="110"></canvas></div>
   <div class="panel" id="key" hidden></div>
+  <div class="panel" id="mvp" hidden><h3>Moves</h3><div id="moves"></div></div>
   <div class="panel" id="exp" hidden><h3>Export</h3><div class="row"><button data-x="pgn" class="alt">PGN</button><button data-x="html" class="alt">Report</button><button data-x="json" class="alt">JSON</button><button data-x="allpgn" class="alt">All PGN</button><button data-x="alljson" class="alt">All JSON</button></div></div>
- </section>
-</div>
+  <button class="big" id="startRev">Start Review</button></div></div>
+ <div id="setsheet" class="sheet" hidden><div class="sheetbox"><button class="xbtn" data-close="setsheet">✕</button><h3>Settings</h3>
+  <label class="lb">Analysis depth<select id="depth"><option value="10">10 · Quick</option><option value="12" selected>12 · Fast</option><option value="14">14 · Balanced</option><option value="16">16 · Deep</option><option value="18">18 · Deeper</option><option value="20">20 · Max</option></select></label>
+  <button id="go" class="big">Re-run review</button>
+  <button id="snd2" class="alt wide">🔊 Sound</button>
+  <p class="mut">Reviews are saved on this device, so reopening a game is instant.</p></div></div>
+</section>
 </div>
 <div id="playv" hidden>
  <div class="panel row">
@@ -80,6 +92,7 @@
 </div>
 </main>
 <nav id="nav"><button data-v="rev" class="on"><i>📊</i>Review</button><button data-v="play" id="nplay"><i>♟</i>Play</button><button data-v="scan"><i>📷</i>Scan / FEN</button><button data-v="board" id="nboard" hidden><i>🏁</i>Board</button></nav>
+<div id="toast"></div>
 <script src="app.js"></script>
 <script src="play.js"></script>
 <script src="scan.js"></script>

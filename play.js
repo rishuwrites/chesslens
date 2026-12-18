@@ -1,6 +1,6 @@
 'use strict';
 /* ---------- Views ---------- */
-function showView(v){['rev','play','scan'].forEach(k=>{$('#'+({rev:'revv',play:'playv',scan:'scanv'})[k]).hidden=k!==v});$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='play'&&!P.started){P.started=true;startPlay()}if(v==='rev')runLive()}
+function showView(v){['rev','play','scan'].forEach(k=>{$('#'+({rev:'revv',play:'playv',scan:'scanv'})[k]).hidden=k!==v});$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='play'&&!P.started){P.started=true;startPlay()}document.body.classList.toggle('rv',v==='rev'&&screen==='review');if(v==='rev')runLive()}
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v==='board'){if(window.AndroidBridge)AndroidBridge.close();return}showView(b.dataset.v)};
 
 /* ---------- Shared board renderer ---------- */
@@ -10,7 +10,7 @@ function boardHTML(fen,flip,o={}){const rows=fen.split(' ')[0].split('/').map(r=
 
 /* ---------- Play engine (bot + hints) ---------- */
 let pe=null;
-function peng(){if(pe)return pe;pe={w:new Worker('engine/stockfish-19-lite-single.js'),res:null,last:null,q:Promise.resolve()};pe.ready=new Promise(r=>pe.rdy=r);
+function peng(){if(pe)return pe;pe={w:mkEngine(),res:null,last:null,q:Promise.resolve()};pe.ready=new Promise(r=>pe.rdy=r);
  pe.w.onmessage=e=>{const l=String(e.data);if(l==='uciok'){pe.w.postMessage('setoption name Hash value 16');pe.w.postMessage('isready')}else if(l==='readyok')pe.rdy();
   else if(l.startsWith('info')&&l.includes(' pv ')&&!l.includes('bound')){const m=l.match(/score (cp|mate) (-?\d+)/);if(m)pe.last={t:m[1],v:+m[2],pv:l.split(' pv ')[1].trim().split(' ')}}
   else if(l.startsWith('bestmove')){const r=pe.res;pe.res=null;r&&r({...pe.last,best:l.split(' ')[1]})}};
